@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NARUDAM Seller Automation — OAuth Callback Page</title>
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; padding: 0; background: #f7f4ee; color: #2b2620;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Malgun Gothic", Arial, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 20px 64px; }
+  .card { background: #ffffff; border: 1px solid #e6dfd3; border-radius: 14px; padding: 28px 28px 24px;
+    box-shadow: 0 1px 2px rgba(60, 45, 20, 0.06); }
+  h1 { font-size: 22px; line-height: 1.3; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: #7a6f60; font-size: 14px; margin: 0 0 22px; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #a3957f; margin: 0 0 10px; }
+  .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .row { border: 1px solid #e6dfd3; border-radius: 10px; padding: 14px 16px; background: #fbf9f5; }
+  .row .name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; color: #4a4033; }
+  .row .state { margin-top: 6px; font-size: 15px; font-weight: 600; }
+  .ok { color: #2f6b45; }
+  .none { color: #8a7f70; }
+  .note { font-size: 14px; line-height: 1.55; color: #4a4033; background: #f6efe2; border-radius: 10px;
+    padding: 14px 16px; margin: 0 0 14px; }
+  .small { font-size: 12px; line-height: 1.55; color: #8a7f70; margin: 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  @media (max-width: 520px) { .rows { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>NARUDAM Seller Automation — OAuth Callback Page</h1>
+    <p class="sub">Static callback landing page for NARUDAM's in-house Shopee seller tool.</p>
+
+    <p class="label">Authorization response received in this page's URL</p>
+    <div class="rows">
+      <div class="row">
+        <div class="name">code</div>
+        <div class="state" id="code-state">checking…</div>
+      </div>
+      <div class="row">
+        <div class="name">shop_id</div>
+        <div class="state" id="shop-state">checking…</div>
+      </div>
+    </div>
+
+    <p class="note" id="summary">Checking the address bar…</p>
+
+    <p class="small">This page reads only whether the <code>code</code> and <code>shop_id</code> query parameters are
+    present. Their values are not displayed, stored, or sent anywhere. This page makes no network requests:
+    no cookies, no analytics, no third-party scripts. You can close this tab.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  function present(key) {
+    var v = params.get(key);
+    return v !== null && v !== "";
+  }
+  var hasCode = present("code");
+  var hasShop = present("shop_id");
+
+  var codeEl = document.getElementById("code-state");
+  var shopEl = document.getElementById("shop-state");
+  var summary = document.getElementById("summary");
+
+  codeEl.textContent = hasCode ? "received" : "not present";
+  codeEl.className = "state " + (hasCode ? "ok" : "none");
+  shopEl.textContent = hasShop ? "received" : "not present";
+  shopEl.className = "state " + (hasShop ? "ok" : "none");
+
+  if (hasCode && hasShop) {
+    summary.textContent = "Authorization response received. The seller shop has completed authorization; " +
+      "the in-house tool will exchange the code for an access token on the server side.";
+  } else if (hasCode || hasShop) {
+    summary.textContent = "Partial authorization response received. One of code / shop_id is missing from the URL.";
+  } else {
+    summary.textContent = "No authorization parameters in the URL. Open this page from the Shopee authorization flow " +
+      "to see the callback result here.";
+  }
+})();
+</script>
+</body>
+</html>
